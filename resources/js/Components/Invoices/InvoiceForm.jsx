@@ -80,7 +80,7 @@ export default function InvoiceForm({
 
     const [submittingAction, setSubmittingAction] = useState('draft');
 
-    const { data, setData, post, put, processing, errors, transform } = useForm({
+    const { data, setData, post, put, processing, errors, transform, clearErrors } = useForm({
         client_id: invoice?.client_id ?? preselectedClient?.id ?? null,
         client_name: invoice?.client_name ?? preselectedClient?.name ?? '',
         client_email: invoice?.client_email ?? preselectedClient?.email ?? '',
@@ -102,6 +102,7 @@ export default function InvoiceForm({
     };
 
     const handleSelectClient = (client) => {
+        clearErrors('client_id', 'client_name', 'client_email', 'client_address', 'client_tax_number', 'client_phone');
         setData((prev) => ({
             ...prev,
             client_id: client.id,
@@ -114,7 +115,16 @@ export default function InvoiceForm({
     };
 
     const handleDetachClient = () => {
-        setData('client_id', null);
+        clearErrors('client_id', 'client_name', 'client_email', 'client_address', 'client_tax_number', 'client_phone');
+        setData((prev) => ({
+            ...prev,
+            client_id: null,
+            client_name: '',
+            client_email: '',
+            client_address: '',
+            client_tax_number: '',
+            client_phone: '',
+        }));
     };
 
     const handleItemChange = (index, field, value) => {

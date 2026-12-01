@@ -31,6 +31,7 @@ export default function ClientAutocomplete({
     const dropdownRef = useRef(null);
     const inputRef = useRef(null);
     const optionRefs = useRef([]);
+    const skipFocusOpenRef = useRef(false);
     const debouncedSearchTerm = useDebounce(clientName, 250);
 
     const showDropdown = isSearchOpen && Boolean(clientName && clientName.trim().length >= 2);
@@ -104,8 +105,13 @@ export default function ClientAutocomplete({
     };
 
     const handleDetach = () => {
+        skipFocusOpenRef.current = true;
         onDetachClient();
+        setIsSearchOpen(false);
+        setSearchResults([]);
+        setHighlightedIndex(-1);
         inputRef.current?.focus();
+        skipFocusOpenRef.current = false;
     };
 
     const handleKeyDown = (e) => {
@@ -177,6 +183,9 @@ export default function ClientAutocomplete({
                         setIsSearchOpen(true);
                     }}
                     onFocus={() => {
+                        if (skipFocusOpenRef.current) {
+                            return;
+                        }
                         if (clientName && clientName.trim().length >= 2) {
                             setIsSearchOpen(true);
                         }
@@ -211,7 +220,7 @@ export default function ClientAutocomplete({
                             type="button"
                             onClick={handleDetach}
                             className="client-badge-detach"
-                            title="Détacher le client pour modifier librement"
+                            title="Détacher le client et vider les coordonnées"
                         >
                             Détacher
                         </button>
