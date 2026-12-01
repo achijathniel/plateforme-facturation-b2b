@@ -16,8 +16,12 @@ use App\Repositories\Eloquent\PostgresAdminDashboardRepository;
 use App\Repositories\Eloquent\PostgresPortalDashboardRepository;
 use App\Services\Dashboard\Contracts\DashboardAnalyticsFormatterInterface;
 use App\Services\Dashboard\DashboardAnalyticsFormatter;
+use App\Services\Imports\Contracts\ClientSpreadsheetReaderInterface;
+use App\Services\Imports\Contracts\ClientTemplateGeneratorInterface;
 use App\Services\Imports\Contracts\OrganizationSpreadsheetReaderInterface;
 use App\Services\Imports\Contracts\OrganizationTemplateGeneratorInterface;
+use App\Services\Imports\OpenSpoutClientReader;
+use App\Services\Imports\OpenSpoutClientTemplateGenerator;
 use App\Services\Imports\OpenSpoutOrganizationReader;
 use App\Services\Imports\OpenSpoutOrganizationTemplateGenerator;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -43,6 +47,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ClientRepositoryInterface::class, ClientRepository::class);
         $this->app->bind(OrganizationSpreadsheetReaderInterface::class, OpenSpoutOrganizationReader::class);
         $this->app->bind(OrganizationTemplateGeneratorInterface::class, OpenSpoutOrganizationTemplateGenerator::class);
+        $this->app->bind(ClientSpreadsheetReaderInterface::class, OpenSpoutClientReader::class);
+        $this->app->bind(ClientTemplateGeneratorInterface::class, OpenSpoutClientTemplateGenerator::class);
     }
 
     /**
@@ -105,6 +111,11 @@ class AppServiceProvider extends ServiceProvider
 
         // Rate limiter strict pour l'import massif d'entreprises par fichier Excel (5 requêtes / minute)
         RateLimiter::for('web-admin-import', function (Request $request) {
+            return Limit::perMinute(5)->by($request->user()?->id ?: $request->ip());
+        });
+
+        // Rate limiter strict pour l'import massif de clients par fichier Excel (5 requêtes / minute)
+        RateLimiter::for('web-portal-client-import', function (Request $request) {
             return Limit::perMinute(5)->by($request->user()?->id ?: $request->ip());
         });
     }

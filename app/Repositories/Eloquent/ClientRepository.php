@@ -206,4 +206,67 @@ final class ClientRepository implements ClientRepositoryInterface
     {
         return (bool) $client->delete();
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function findExistingNames(int $organizationId, array $names): array
+    {
+        $normalizedNames = array_values(array_unique(array_filter(
+            array_map(
+                static fn (string $name): string => mb_strtolower(trim($name)),
+                $names
+            ),
+            static fn (string $name): bool => $name !== ''
+        )));
+
+        $existingNames = [];
+
+        foreach (array_chunk($normalizedNames, 200) as $chunk) {
+            $placeholders = implode(', ', array_fill(0, count($chunk), '?'));
+            $matched = DB::table('clients')
+                ->where('organization_id', $organizationId)
+                ->whereNull('deleted_at')
+                ->whereRaw("LOWER(TRIM(name)) IN ({$placeholders})", $chunk)
+                ->pluck('name');
+
+            foreach ($matched as $name) {
+                if (is_string($name) && trim($name) !== '') {
+                    $existingNames[mb_strtolower(trim($name))] = true;
+                }
+            }
+        }
+
+        return $existingNames;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function createMany(int $organizationId, array $dtos): int
+    {
+        if ($dtos === []) {
+            return 0;
+        }
+
+        $now = now();
+        $records = [];
+
+        foreach ($dtos as $dto) {
+            $records[] = [
+                ...$dto->toArray(),
+                'organization_id' => $organizationId,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+        }
+
+        DB::transaction(function () use ($records): void {
+            foreach (array_chunk($records, 200) as $chunk) {
+                Client::insert($chunk);
+            }
+        });
+
+        return count($records);
+    }
 }

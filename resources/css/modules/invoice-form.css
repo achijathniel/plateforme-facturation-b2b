@@ -13,6 +13,9 @@
 }
 
 .breadcrumb-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
     font-size: 13px;
     font-weight: 600;
     color: var(--blue-primary);

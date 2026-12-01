@@ -235,28 +235,36 @@ class FrontendArchitectureTest extends TestCase
     }
 
     /**
-     * Vérifie que les pages CRUD clients du portail restent des Skinny Pages (< 60 lignes)
-     * et réutilisent le composant partagé ClientForm.
+     * Vérifie que les pages CRUD et import clients du portail restent des Skinny Pages (< 60 lignes)
+     * et réutilisent les composants partagés (ClientForm, ClientImportForm, SpreadsheetImportForm).
      */
     public function test_portal_client_pages_are_skinny_and_reuse_client_form(): void
     {
         $checks = [
-            resource_path('js/Pages/Portal/Clients/Create.jsx'),
-            resource_path('js/Pages/Portal/Clients/Edit.jsx'),
+            ['path' => resource_path('js/Pages/Portal/Clients/Create.jsx'), 'tag' => '/<ClientForm\b/'],
+            ['path' => resource_path('js/Pages/Portal/Clients/Edit.jsx'), 'tag' => '/<ClientForm\b/'],
+            ['path' => resource_path('js/Pages/Portal/Clients/Import.jsx'), 'tag' => '/<ClientImportForm\b/'],
         ];
 
-        foreach ($checks as $path) {
-            $this->assertFileExists($path);
-            $content = (string) file_get_contents($path);
-            $this->assertMatchesRegularExpression('/<ClientForm\b/', $content);
+        foreach ($checks as $check) {
+            $this->assertFileExists($check['path']);
+            $content = (string) file_get_contents($check['path']);
+            $this->assertMatchesRegularExpression($check['tag'], $content);
 
             $lines = count(explode("\n", $content));
             $this->assertLessThan(
                 60,
                 $lines,
-                "{$path} est trop verbeux ({$lines} lignes). La logique doit rester dans ClientForm."
+                "{$check['path']} est trop verbeux ({$lines} lignes). La logique doit rester dans le composant partagé."
             );
         }
+
+        // Vérifie la factorisation DRY entre les formulaires d'import Admin et Portail Clients
+        $orgImportForm = (string) file_get_contents(resource_path('js/Components/Organizations/OrganizationImportForm.jsx'));
+        $clientImportForm = (string) file_get_contents(resource_path('js/Components/Clients/ClientImportForm.jsx'));
+
+        $this->assertMatchesRegularExpression('/<SpreadsheetImportForm\b/', $orgImportForm);
+        $this->assertMatchesRegularExpression('/<SpreadsheetImportForm\b/', $clientImportForm);
     }
 
     /**

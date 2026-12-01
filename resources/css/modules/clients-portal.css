@@ -50,8 +50,14 @@
 
 /* Contraste non-textuel >= 3:1 (WCAG 2.2 SC 1.4.11) pour champs formulaires & filtres clients */
 .clients-scope .form-input,
-.clients-scope .filter-input {
+.clients-scope .filter-input,
+.clients-scope .import-mode-option {
     border-color: var(--text-muted);
+}
+
+.portal-client-actions-row .btn-secondary {
+    padding: 11px 18px;
+    font-size: 14px;
 }
 
 .clients-scope .form-input.input-error {

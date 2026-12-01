@@ -399,7 +399,7 @@
 }
 
 .import-dropzone {
-    border: 2px dashed #94a3b8;
+    border: 2px dashed var(--text-muted);
     border-radius: var(--radius-md);
     padding: 20px;
     background-color: #f8fafc;
@@ -483,7 +483,20 @@
 .import-actions-bar {
     display: flex;
     justify-content: flex-end;
+    align-items: center;
     gap: 12px;
+}
+
+.import-actions-bar .btn-secondary {
+    padding: 11px 18px;
+    font-size: 14px;
+}
+
+.import-errors-more-bar {
+    display: flex;
+    justify-content: center;
+    padding: 14px;
+    border-top: 1px solid var(--border-light);
 }
 
 .import-report-card {
@@ -562,4 +575,10 @@
 .import-error-list {
     margin: 0;
     padding-left: 18px;
+}
+
+@media (max-width: 640px) {
+    .import-summary-grid {
+        grid-template-columns: 1fr;
+    }
 }

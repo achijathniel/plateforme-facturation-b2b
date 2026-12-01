@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\AdminOrganizationController;
 use App\Http\Controllers\Admin\AdminOrganizationImportController;
 use App\Http\Controllers\Portal\PortalAuthController;
 use App\Http\Controllers\Portal\PortalClientController;
+use App\Http\Controllers\Portal\PortalClientImportController;
 use App\Http\Controllers\Portal\PortalDashboardController;
 use App\Http\Controllers\Portal\PortalInvoiceController;
 use Illuminate\Support\Facades\DB;
@@ -107,6 +108,15 @@ Route::prefix('portal')->name('portal.')->group(function () {
         Route::get('/clients/create', [PortalClientController::class, 'create'])
             ->middleware('throttle:web-portal-read')
             ->name('clients.create');
+        Route::get('/clients/import', [PortalClientImportController::class, 'create'])
+            ->middleware('throttle:web-portal-read')
+            ->name('clients.import.create');
+        Route::get('/clients/import/template', [PortalClientImportController::class, 'downloadTemplate'])
+            ->middleware('throttle:web-portal-read')
+            ->name('clients.import.template');
+        Route::post('/clients/import', [PortalClientImportController::class, 'store'])
+            ->middleware('throttle:web-portal-client-import')
+            ->name('clients.import.store');
         Route::get('/clients/search', [PortalClientController::class, 'search'])
             ->middleware('throttle:web-portal-read')
             ->name('clients.search');

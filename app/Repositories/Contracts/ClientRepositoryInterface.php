@@ -53,4 +53,19 @@ interface ClientRepositoryInterface
      * Archive un client (suppression douce).
      */
     public function delete(Client $client): bool;
+
+    /**
+     * Retourne l'ensemble des noms clients actifs déjà présents dans l'organisation (normalisés en minuscules).
+     *
+     * @param  array<int, string>  $names
+     * @return array<string, true>
+     */
+    public function findExistingNames(int $organizationId, array $names): array;
+
+    /**
+     * Insère en masse un lot de nouveaux clients rattachés à une organisation.
+     *
+     * @param  array<int, ClientDTO>  $dtos
+     */
+    public function createMany(int $organizationId, array $dtos): int;
 }
