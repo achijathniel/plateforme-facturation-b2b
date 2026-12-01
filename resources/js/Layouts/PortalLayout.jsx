@@ -26,6 +26,10 @@ export default function PortalLayout({ auth, title, organization, children }) {
     const { url } = usePage();
     const orgName = organization?.name || auth?.user?.organization?.name || 'Mon Entreprise';
     const { pathname, currentStatus } = parseInertiaUrl(url);
+    const isDashboard =
+        pathname.startsWith('/portal-dashboard') ||
+        pathname.startsWith('/portal/dashboard');
+    const canCreateInvoices = ['director', 'accountant'].includes(auth?.user?.role);
 
     const primaryNav = [
         {
@@ -33,9 +37,7 @@ export default function PortalLayout({ auth, title, organization, children }) {
             label: 'Tableau de bord',
             href: '/portal-dashboard',
             icon: <LayoutDashboard size={17} aria-hidden="true" />,
-            isActive:
-                pathname.startsWith('/portal-dashboard') ||
-                pathname.startsWith('/portal/dashboard'),
+            isActive: isDashboard,
         },
         {
             key: 'portal-invoices',
@@ -66,10 +68,12 @@ export default function PortalLayout({ auth, title, organization, children }) {
 
     const quickSection = {
         title: 'Vues rapides',
-        addAction: {
-            href: '/portal/invoices/create',
-            label: 'Créer une nouvelle facture',
-        },
+        addAction: canCreateInvoices
+            ? {
+                href: '/portal/invoices/create',
+                label: 'Créer une nouvelle facture',
+            }
+            : undefined,
         items: buildInvoiceStatusQuickItems({
             keyPrefix: 'portal-invoices',
             basePath: '/portal/invoices',
@@ -93,11 +97,15 @@ export default function PortalLayout({ auth, title, organization, children }) {
             primaryNav={primaryNav}
             quickSection={quickSection}
             topbarContext={orgName}
-            topbarAction={{
-                href: '/portal/invoices/create',
-                label: 'Nouvelle facture',
-                icon: <Plus size={15} aria-hidden="true" />,
-            }}
+            topbarAction={
+                isDashboard && canCreateInvoices
+                    ? {
+                        href: '/portal/invoices/create',
+                        label: 'Nouvelle facture',
+                        icon: <Plus size={15} aria-hidden="true" />,
+                    }
+                    : undefined
+            }
             topbarRight={<UserControls auth={auth} logoutUrl="/portal/logout" />}
         >
             {children}
