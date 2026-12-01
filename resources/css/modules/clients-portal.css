@@ -81,6 +81,27 @@
     table-layout: auto;
 }
 
+.clients-table th,
+.clients-table td {
+    padding: 12px 10px;
+}
+
+.clients-table th:first-child,
+.clients-table td:first-child {
+    padding-left: 16px;
+}
+
+.clients-table th:last-child,
+.clients-table td:last-child {
+    padding-right: 16px;
+}
+
+.clients-table .org-name-link,
+.clients-table .org-email-link {
+    line-height: 24px;
+    min-height: 24px;
+}
+
 @media (min-width: 1180px) {
     .clients-table {
         table-layout: fixed;
@@ -88,11 +109,11 @@
     }
 
     .clients-col-name {
-        width: 26%;
+        width: 22%;
     }
 
     .clients-col-contact {
-        width: 24%;
+        width: 19%;
     }
 
     .clients-col-invoices {
@@ -103,11 +124,14 @@
     .clients-col-total {
         width: 14%;
         white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
     .clients-col-actions {
-        width: 27%;
+        width: 36%;
         text-align: right;
+        white-space: nowrap;
     }
 }
 
@@ -115,8 +139,18 @@
     display: inline-flex;
     align-items: center;
     justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: 6px;
+    flex-wrap: nowrap;
+    gap: 4px;
+}
+
+.clients-table .btn-toggle-status,
+.clients-table .btn-danger-outline {
+    min-height: 28px;
+    padding: 5px 8px;
+    font-size: 11.5px;
+    gap: 4px;
+    white-space: nowrap;
+    text-decoration: none;
 }
 
 /* Bouton d'action destructrice / archivage */
